@@ -1,12 +1,10 @@
 # Dengue em Sergipe entre 2007 e 2024
 
-**Como o pico de 2008 aparece na série mensal e o que se perde ao suavizar os dados?**
-
-Analisei as notificações mensais de dengue em Sergipe com dados do DATASUS. O pico de 2008 se destaca na série original. Ao calcular uma média móvel de 12 meses, esse pico se distribui por várias observações. A curva facilita a leitura de movimentos mais longos, mas esconde parte da intensidade e do momento dos surtos.
+O pico de 2008 é o primeiro detalhe que chama a atenção no gráfico das notificações mensais de dengue em Sergipe. Para observar a evolução da série ao longo dos anos, calculei também uma média móvel centrada de 12 meses. Com isso, o pico se dilui entre vários meses e fica mais difícil identificar quando o surto atingiu o máximo.
 
 [Relatório original em PDF](Análise_Temporal___DENGUE_SE.pdf) · [Código em R](Serie%20Temporal%20SE.R) · [Portfólio](https://github.com/Mateuszsr)
 
-## Duas formas de observar o mesmo período
+## Série mensal e média móvel
 
 | Notificações mensais | Média móvel de 12 meses |
 | --- | --- |
@@ -15,7 +13,7 @@ Analisei as notificações mensais de dengue em Sergipe com dados do DATASUS. O 
 
 Para investigar se um padrão se repete ao longo do ano, usei a decomposição da série mensal em tendência, sazonalidade e resíduo. A média móvel de 12 meses atenua também o ciclo anual. Por isso, a série original é a referência para estudar diferenças entre meses.
 
-## O que os modelos mostram
+## Ajuste dos modelos ARIMA
 
 Ajustei um ARIMA sazonal a cada série com `forecast::auto.arima()` e gerei projeções de 12 passos mensais. O período sazonal de 12 representa um ano.
 
@@ -26,11 +24,11 @@ Ajustei um ARIMA sazonal a cada série com `forecast::auto.arima()` e gerei proj
 
 Os valores vêm dos resumos dos modelos no relatório. O MAPE mede o erro absoluto em relação ao valor observado, em média percentual. Meses com poucas notificações podem gerar erros percentuais altos.
 
-**O que significa o resultado de 16,20%?** Ele mede o ajuste à média móvel no período usado para estimar o modelo. Os dois modelos têm alvos diferentes. A tabela não demonstra que a suavização melhora a previsão de notificações futuras.
+O erro de 16,20% mede o ajuste à média móvel no período usado para estimar o modelo. Os dois modelos têm alvos diferentes. A tabela não demonstra que a suavização melhora a previsão de notificações futuras.
 
 A média centrada usa meses posteriores ao ponto calculado e deixa lacunas nas extremidades. Assim, as duas projeções começam em datas diferentes. Para avaliar a previsão de casos mensais, o próximo passo seria reservar os últimos 12 meses, ajustar o modelo apenas ao histórico anterior e comparar o erro em casos com uma referência simples que repete o mesmo mês do ano anterior.
 
-## Como executar
+## Dados e execução no RStudio
 
 O CSV consolidado não está incluído no repositório. O estudo reuniu duas extrações do DATASUS, de 2007 a 2013 e de 2014 a 2024.
 
