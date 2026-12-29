@@ -6,10 +6,15 @@ O pico de 2008 é o primeiro detalhe que chama a atenção no gráfico das notif
 
 ## Série mensal e média móvel
 
-| Notificações mensais | Média móvel de 12 meses |
-| --- | --- |
-| ![Série mensal e projeção do modelo sazonal](ARIMA%20-%20SE.png) | ![Série suavizada e projeção do modelo sazonal](ARIMA%20SUAVIZADO%20-%20SE.png) |
-| Cada ponto representa um mês. | Cada ponto resume um ano de observações. |
+### Notificações por mês
+
+![Série mensal e projeção do modelo sazonal](ARIMA%20-%20SE.png)
+
+### Média móvel centrada de 12 meses
+
+![Série suavizada e projeção do modelo sazonal](ARIMA%20SUAVIZADO%20-%20SE.png)
+
+Cada ponto do segundo gráfico resume 12 meses. Para comparar a altura do pico de 2008, observe também a escala do eixo vertical em cada gráfico.
 
 Para investigar se um padrão se repete ao longo do ano, usei a decomposição da série mensal em tendência, sazonalidade e resíduo. A média móvel de 12 meses atenua também o ciclo anual. Por isso, a série original é a referência para estudar diferenças entre meses.
 
