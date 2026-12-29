@@ -1,50 +1,45 @@
-# Análise Temporal dos Casos de Dengue em Sergipe
+# Dengue em Sergipe entre 2007 e 2024
 
-Este projeto visa explorar a evolução temporal dos casos de dengue no estado de Sergipe, utilizando técnicas de análise de séries temporais para identificar padrões, sazonalidade e tendências que possam auxiliar na compreensão e no combate à doença.
+**Como o pico de 2008 aparece na série mensal e o que se perde ao suavizar os dados?**
 
-## Objetivos
-1. Decompor a série temporal dos casos de dengue para identificar componentes de tendência, sazonalidade e ruído.
-2. Realizar testes de sazonalidade para avaliar a periodicidade dos casos.
-3. Aplicar o modelo ARIMA para prever casos futuros.
-4. Suavizar os dados para melhor visualização e análise.
-5. Calcular o **MAPE** (Mean Absolute Percentage Error) como métrica de avaliação do modelo.
+Analisei as notificações mensais de dengue em Sergipe com dados do DATASUS. O pico de 2008 se destaca na série original. Ao calcular uma média móvel de 12 meses, esse pico se distribui por várias observações. A curva facilita a leitura de movimentos mais longos, mas esconde parte da intensidade e do momento dos surtos.
 
-## Metodologia
-Os dados utilizados neste projeto foram coletados no **DATASUS** e abrangem os casos registrados de dengue no estado de Sergipe ao longo de vários anos. As etapas do projeto incluem:
-- **Coleta e preparação dos dados:** tratamento de valores ausentes e formatação para análise.
-- **Análise exploratória dos dados:** identificação de padrões iniciais.
-- **Decomposição da série temporal:** separação em componentes (tendência, sazonalidade, ruído).
-- **Modelagem ARIMA:** ajuste e avaliação do modelo.
-- **Avaliação de desempenho:** cálculo do MAPE para medir a precisão do modelo.
+[Relatório original em PDF](Análise_Temporal___DENGUE_SE.pdf) · [Código em R](Serie%20Temporal%20SE.R) · [Portfólio](https://github.com/Mateuszsr)
 
-## Ferramentas Utilizadas
-- **Linguagem R:** para a análise de séries temporais e visualização dos resultados.
-- **Pacotes:** `forecast`, `ggplot2`, entre outros.
-- **Fontes de Dados:** DATASUS (Sistema de Informações sobre Mortalidade e Notificação).
+## Duas formas de observar o mesmo período
 
-## Resultados Esperados
-Este projeto busca fornecer insights sobre a evolução dos casos de dengue em Sergipe, identificando períodos de maior incidência e possibilitando previsões que auxiliem na formulação de estratégias de saúde pública.
+| Notificações mensais | Média móvel de 12 meses |
+| --- | --- |
+| ![Série mensal e projeção do modelo sazonal](ARIMA%20-%20SE.png) | ![Série suavizada e projeção do modelo sazonal](ARIMA%20SUAVIZADO%20-%20SE.png) |
+| Cada ponto representa um mês. | Cada ponto resume um ano de observações. |
 
-## Estrutura do Repositório
-- `data/`: arquivos de dados brutos e tratados.
-- `scripts/`: códigos em R utilizados no projeto.
-- `results/`: gráficos, tabelas e outras saídas da análise.
-- `report/`: relatório final detalhando as descobertas.
+Para investigar se um padrão se repete ao longo do ano, usei a decomposição da série mensal em tendência, sazonalidade e resíduo. A média móvel de 12 meses atenua também o ciclo anual. Por isso, a série original é a referência para estudar diferenças entre meses.
 
-## Resultados
-### Teste de Estacionariedade (Dickey-Fuller)
-O teste ADF indicou que a série temporal suavizada é estacionária com um p-valor significativo (**p-value = 0.01**).
+## O que os modelos mostram
 
-### Modelo ARIMA
-Foram ajustados dois modelos:
-1. ARIMA(3,0,2)(2,0,0)[12] com dados normais.
-2. ARIMA(1,1,1)(2,0,1)[12] com dados suavizados.
+Ajustei um ARIMA sazonal a cada série com `forecast::auto.arima()` e gerei projeções de 12 passos mensais. O período sazonal de 12 representa um ano.
 
-Os resultados do segundo modelo apresentaram um **MAPE** de **16%**, indicando um bom ajuste.
+| Série modelada | Modelo selecionado | MAPE no treino |
+| --- | --- | ---: |
+| Notificações mensais | ARIMA(3,0,2)(2,0,0)[12] | 233,23% |
+| Média móvel centrada | ARIMA(1,1,1)(2,0,1)[12] | 16,20% |
 
-### Visualização
-Gráficos gerados mostram as previsões para os casos de dengue nos próximos 12 meses, com base nos modelos ARIMA.
+Os valores vêm dos resumos dos modelos no relatório. O MAPE mede o erro absoluto em relação ao valor observado, em média percentual. Meses com poucas notificações podem gerar erros percentuais altos.
 
-## Contato
-📧 **E-mail:** [Mateusramos2001@gmail.com](mailto:Mateusramos2001@gmail.com)  
-🌐 **Portfólio:** [Seu Link do GitHub](https://github.com/SeuUsuario)
+**O que significa o resultado de 16,20%?** Ele mede o ajuste à média móvel no período usado para estimar o modelo. Os dois modelos têm alvos diferentes. A tabela não demonstra que a suavização melhora a previsão de notificações futuras.
+
+A média centrada usa meses posteriores ao ponto calculado e deixa lacunas nas extremidades. Assim, as duas projeções começam em datas diferentes. Para avaliar a previsão de casos mensais, o próximo passo seria reservar os últimos 12 meses, ajustar o modelo apenas ao histórico anterior e comparar o erro em casos com uma referência simples que repete o mesmo mês do ano anterior.
+
+## Como executar
+
+O CSV consolidado não está incluído no repositório. O estudo reuniu duas extrações do DATASUS, de 2007 a 2013 e de 2014 a 2024.
+
+1. Prepare um CSV separado por vírgulas, com uma linha por ano em ordem crescente, a coluna `Ano.notificação` e as colunas de `Jan` a `Dez` em ordem cronológica. Exclua linhas de totais e confira se meses sem informação foram distinguidos de meses com zero notificações.
+2. Instale as dependências no R.
+
+```r
+install.packages(c("dplyr", "tidyr", "lubridate", "zoo", "ggplot2", "forecast", "tseries"))
+```
+
+3. Abra o script no RStudio, execute os blocos em ordem e selecione o CSV quando solicitado. Confira se o R reconhece as abreviações dos meses em português.
+4. Consulte o resumo de cada modelo para ver os erros de treino. O cálculo manual de `mape_interno` no script cobre apenas a série original.
